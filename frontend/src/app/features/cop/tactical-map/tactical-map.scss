@@ -1,0 +1,239 @@
+@use '../../../../styles/variables' as v;
+
+// ─── Contenedor del mapa ──────────────────────────────────────────────────────
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tac-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: v.$surface-base;
+  overflow: hidden;
+
+  // Cuadrícula táctica de fondo
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(v.$border-color-dim 1px, transparent 1px),
+      linear-gradient(90deg, v.$border-color-dim 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+    pointer-events: none;
+  }
+}
+
+// ─── SVG overlay ──────────────────────────────────────────────────────────────
+
+.map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+// Líneas de conexión
+.connector {
+  stroke-width: 0.18;
+  stroke-dasharray: 1 0.6;
+  opacity: 0.55;
+
+  &--unit   { stroke: v.$primary-tactical; }
+  &--target { opacity: 0.45; } // stroke se aplica dinámicamente
+}
+
+// Anillos de la retícula
+.reticle-ring {
+  fill: none;
+  stroke: v.$primary-tactical;
+
+  &--outer { stroke-width: 0.22; opacity: 0.65; }
+  &--inner { stroke-width: 0.18; opacity: 0.38; }
+  &--micro { stroke-width: 0.3;  opacity: 0.85; }
+}
+
+// Marcas de grado
+.reticle-tick {
+  stroke: v.$primary-tactical;
+  stroke-width: 0.12;
+  opacity: 0.45;
+
+  &--major {
+    stroke-width: 0.28;
+    opacity: 0.95;
+  }
+}
+
+// Líneas de mira
+.crosshair {
+  stroke: v.$primary-tactical;
+  stroke-width: 0.12;
+  opacity: 0.3;
+}
+
+// Punto central
+.reticle-dot {
+  fill: v.$primary-tactical;
+  opacity: 0.95;
+}
+
+// Etiquetas cardinales
+.reticle-label {
+  fill: v.$primary-tactical;
+  font-family: v.$font-terminal;
+  font-size: 2.6px;
+  opacity: 0.75;
+  letter-spacing: 0.08px;
+}
+
+// Barra de escala
+.scale-bar {
+  stroke: v.$neutral-300;
+  stroke-width: 0.2;
+  opacity: 0.5;
+}
+
+.scale-label {
+  fill: v.$neutral-500;
+  font-family: v.$font-terminal;
+  font-size: 2.2px;
+}
+
+// ─── Marcadores (HTML absolutos) ──────────────────────────────────────────────
+
+.marker {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: all;
+  cursor: default;
+  user-select: none;
+}
+
+.marker__icon {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+// Forma base del símbolo (rectángulo o círculo)
+.marker__shape {
+  fill: rgba(0, 0, 0, 0.6);
+  stroke-width: 1.2;
+  stroke-linecap: square;
+}
+
+.marker__shape--target {
+  fill: rgba(0, 0, 0, 0.55);
+  stroke-width: 1.4;
+}
+
+// Cruz interior del símbolo OTAN
+.marker__cross {
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+// Flecha de rumbo
+.marker__heading-arrow {
+  fill: v.$primary-tactical;
+  opacity: 0.9;
+}
+
+// Caja de etiqueta
+.marker__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 7px;
+  background: v.$surface-panel;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  clip-path: polygon(
+    0 0,
+    calc(100% - v.$clip-sm) 0,
+    100% v.$clip-sm,
+    100% 100%,
+    v.$clip-sm 100%,
+    0 calc(100% - v.$clip-sm)
+  );
+}
+
+.marker__callsign {
+  font-family: v.$font-terminal;
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.marker__row {
+  font-family: v.$font-terminal;
+  font-size: 0.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: v.$neutral-300;
+
+  &.muted { color: v.$neutral-500; }
+}
+
+// ─── Variante UNIDAD AMIGA ────────────────────────────────────────────────────
+
+.marker--unit {
+  .marker__shape  { stroke: v.$primary-tactical; }
+  .marker__cross  { stroke: v.$primary-tactical; }
+  .marker__label  { color: v.$primary-tactical; }
+  .marker__callsign { color: v.$primary-tactical; }
+
+  // Estado CONTACTO: pulso naranja en la etiqueta
+  &.marker--contact {
+    .marker__label {
+      color: v.$alert-warning;
+      animation: pulse-border 1s step-end infinite;
+    }
+    .marker__callsign { color: v.$alert-warning; }
+  }
+
+  // UAV: icono ligeramente más transparente
+  &.marker--uav .marker__shape { stroke: v.$primary-tactical-dim; }
+}
+
+// ─── Variante OBJETIVO ────────────────────────────────────────────────────────
+
+.marker--target {
+  .marker__label  { color: v.$alert-critical; }
+  .marker__callsign { color: v.$alert-critical; }
+
+  // No confirmado: borde discontinuo
+  &.marker--unconfirmed .marker__label { border-style: dashed; }
+
+  // Nivel de amenaza → color del borde
+  &.marker--bajo    .marker__label { color: #00e676; }
+  &.marker--medio   .marker__label { color: v.$alert-warning; }
+  &.marker--alto    .marker__label { color: #ff6b35; }
+  &.marker--critico .marker__label {
+    color: v.$alert-critical;
+    animation: pulse-border 0.6s step-end infinite;
+  }
+}
+
+// ─── Animaciones ──────────────────────────────────────────────────────────────
+
+@keyframes pulse-border {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.25; }
+}

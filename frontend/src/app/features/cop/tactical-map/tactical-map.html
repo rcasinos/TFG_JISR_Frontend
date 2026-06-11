@@ -1,0 +1,132 @@
+<div class="tac-map">
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       SVG OVERLAY — retícula + líneas de conexión
+       preserveAspectRatio="none" garantiza que SVG (50,50) ≡ CSS 50%,50%
+       para alinear los marcadores HTML con los conectores SVG.
+       ══════════════════════════════════════════════════════════════════ -->
+  <svg class="map-svg" viewBox="0 0 100 100"
+       preserveAspectRatio="none" aria-hidden="true">
+
+    <!-- ── Líneas de conexión: unidades → centro ── -->
+    @for (unit of units(); track unit.id) {
+      @let p = toPos(unit.coordenadas.lat, unit.coordenadas.lon);
+      <line class="connector connector--unit"
+            [attr.x1]="p.x" [attr.y1]="p.y" x2="50" y2="50"/>
+    }
+
+    <!-- ── Líneas de conexión: objetivos → centro ── -->
+    @for (target of targets(); track target.id) {
+      @let p = toPos(target.coordenadas.lat, target.coordenadas.lon);
+      <line class="connector connector--target"
+            [attr.x1]="p.x" [attr.y1]="p.y" x2="50" y2="50"
+            [attr.stroke]="threatColor(target.nivelAmenaza)"/>
+    }
+
+    <!-- ── Anillo exterior con marcas de grado ── -->
+    <circle cx="50" cy="50" r="38" class="reticle-ring reticle-ring--outer"/>
+
+    @for (tick of ticks; track $index) {
+      <line class="reticle-tick" [class.reticle-tick--major]="tick.major"
+            [attr.x1]="tick.x1" [attr.y1]="tick.y1"
+            [attr.x2]="tick.x2" [attr.y2]="tick.y2"/>
+    }
+
+    <!-- ── Anillos interiores ── -->
+    <circle cx="50" cy="50" r="18" class="reticle-ring reticle-ring--inner"/>
+    <circle cx="50" cy="50" r="3.5" class="reticle-ring reticle-ring--micro"/>
+
+    <!-- ── Miras (4 segmentos con hueco central) ── -->
+    <line class="crosshair" x1="50" y1="0"  x2="50" y2="44"/>
+    <line class="crosshair" x1="50" y1="56" x2="50" y2="100"/>
+    <line class="crosshair" x1="0"  y1="50" x2="44" y2="50"/>
+    <line class="crosshair" x1="56" y1="50" x2="100" y2="50"/>
+
+    <!-- ── Punto central ── -->
+    <circle cx="50" cy="50" r="0.9" class="reticle-dot"/>
+
+    <!-- ── Etiquetas cardinales ── -->
+    <text class="reticle-label" x="50" y="6.5"  text-anchor="middle">000°</text>
+    <text class="reticle-label" x="94" y="51.5" text-anchor="start">090°</text>
+    <text class="reticle-label" x="50" y="97"   text-anchor="middle">180°</text>
+    <text class="reticle-label" x="5"  y="51.5" text-anchor="end">270°</text>
+
+    <!-- ── Escala táctica (esquina inferior izquierda) ── -->
+    <line class="scale-bar" x1="4" y1="94" x2="14" y2="94"/>
+    <text class="scale-label" x="9" y="97" text-anchor="middle">~1km</text>
+
+  </svg>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MARCADORES DE UNIDAD (HTML absolutos, sincronizados con SVG)
+       ══════════════════════════════════════════════════════════════════ -->
+  @for (unit of units(); track unit.id) {
+    @let p = toPos(unit.coordenadas.lat, unit.coordenadas.lon);
+    <div class="marker marker--unit"
+         [class.marker--contact]="unit.estado === 'CONTACTO'"
+         [class.marker--uav]="unit.tipo === 'UAV'"
+         [style.left.%]="p.x"
+         [style.top.%]="p.y">
+
+      <!-- Símbolo táctico OTAN simplificado -->
+      <svg class="marker__icon" viewBox="-10 -10 20 20" aria-hidden="true">
+        @if (unit.tipo === 'TERRESTRE') {
+          <rect x="-6" y="-4" width="12" height="8" class="marker__shape"/>
+          <line x1="-6" y1="-4" x2="6" y2="4" class="marker__cross"/>
+          <line x1="-6" y1="4"  x2="6" y2="-4" class="marker__cross"/>
+        } @else {
+          <circle cx="0" cy="0" r="6" class="marker__shape"/>
+          <line x1="-6" y1="0" x2="6" y2="0" class="marker__cross"/>
+          <line x1="0" y1="-6" x2="0" y2="6" class="marker__cross"/>
+        }
+        <!-- Indicador de rumbo -->
+        <polygon class="marker__heading-arrow"
+                 [attr.transform]="'rotate(' + unit.heading + ')'"
+                 points="0,-9 1.8,-6.5 -1.8,-6.5"/>
+      </svg>
+
+      <div class="marker__label">
+        <span class="marker__callsign">{{ unit.indicativo }}</span>
+        <span class="marker__row">{{ unit.estado }}</span>
+        <span class="marker__row muted">{{ unit.velocidad }}&nbsp;km/h · {{ unit.heading }}°</span>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       MARCADORES DE OBJETIVO
+       ══════════════════════════════════════════════════════════════════ -->
+  @for (target of targets(); track target.id) {
+    @let p = toPos(target.coordenadas.lat, target.coordenadas.lon);
+    <div class="marker marker--target"
+         [class.marker--unconfirmed]="!target.confirmado"
+         [ngClass]="'marker--' + target.nivelAmenaza.toLowerCase()"
+         [style.left.%]="p.x"
+         [style.top.%]="p.y">
+
+      <!-- Símbolo diamante de objetivo -->
+      <svg class="marker__icon" viewBox="-10 -10 20 20" aria-hidden="true">
+        <polygon class="marker__shape marker__shape--target"
+                 [attr.stroke]="threatColor(target.nivelAmenaza)"
+                 points="0,-8 8,0 0,8 -8,0"/>
+        <circle cx="0" cy="0" r="2"
+                [attr.fill]="threatColor(target.nivelAmenaza)"/>
+      </svg>
+
+      <div class="marker__label">
+        <span class="marker__callsign"
+              [style.color]="threatColor(target.nivelAmenaza)">
+          {{ target.designacion }}
+        </span>
+        <span class="marker__row"
+              [style.color]="threatColor(target.nivelAmenaza)">
+          {{ target.nivelAmenaza }}{{ !target.confirmado ? ' (NO CONF)' : '' }}
+        </span>
+        <span class="marker__row muted">
+          {{ target.distancia }}m · AZ&nbsp;{{ target.azimut }}°
+        </span>
+      </div>
+    </div>
+  }
+
+</div>
