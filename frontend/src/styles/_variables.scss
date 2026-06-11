@@ -1,0 +1,66 @@
+// Dark-Ops Design Token System — JISR COP
+// High-contrast palette for low-luminosity tactical environments
+
+// -- Surfaces --
+$surface-base:         #080b0f;
+$surface-panel:        rgba(10, 16, 24, 0.92);
+$surface-panel-solid:  #0a1018;
+$surface-overlay:      rgba(0, 0, 0, 0.65);
+
+// -- Primary Tactical (FUI cyan-green) --
+$primary-tactical:        #00ffc8;
+$primary-tactical-dim:    rgba(0, 255, 200, 0.55);
+$primary-tactical-glow:   rgba(0, 255, 200, 0.2);
+$primary-tactical-subtle: rgba(0, 255, 200, 0.07);
+
+// -- Alerts --
+$alert-critical:      #ff2b2b;
+$alert-critical-glow: rgba(255, 43, 43, 0.35);
+$alert-warning:       #ffaa00;
+$alert-ok:            #00e676;
+
+// -- Neutrals --
+$neutral-100: #dce8f0;
+$neutral-300: #7a91a8;
+$neutral-500: #3d5060;
+$neutral-700: #16222d;
+$neutral-900: #0c141c;
+
+// -- Typography --
+$font-terminal: 'Courier New', 'Consolas', 'Lucida Console', monospace;
+$font-ui:       'Inter', 'Segoe UI', system-ui, sans-serif;
+
+$font-size-xs:   0.625rem;   // 10px — data labels, tags
+$font-size-sm:   0.75rem;    // 12px — secondary text
+$font-size-base: 0.875rem;   // 14px — body
+$font-size-lg:   1rem;       // 16px — section titles
+$font-size-xl:   1.25rem;    // 20px — map overlay
+
+$font-weight-regular: 400;
+$font-weight-medium:  500;
+$font-weight-bold:    700;
+
+// -- Spacing --
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// -- Layout --
+$header-height:  48px;
+$sidebar-width:  272px;
+
+// -- Borders --
+$border-width:     1px;
+$border-color:     rgba(0, 255, 200, 0.22);
+$border-color-dim: rgba(0, 255, 200, 0.07);
+
+// -- Clip corners --
+$clip-sm: 6px;
+$clip-md: 10px;
+$clip-lg: 16px;
+
+// -- Transitions --
+$transition-fast: 120ms ease;
+$transition-base: 220ms ease;
