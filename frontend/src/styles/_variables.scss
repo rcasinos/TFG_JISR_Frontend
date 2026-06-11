@@ -30,11 +30,11 @@ $neutral-900: #0c141c;
 $font-terminal: 'Courier New', 'Consolas', 'Lucida Console', monospace;
 $font-ui:       'Inter', 'Segoe UI', system-ui, sans-serif;
 
-$font-size-xs:   0.625rem;
-$font-size-sm:   0.75rem;
-$font-size-base: 0.875rem;
-$font-size-lg:   1rem;
-$font-size-xl:   1.25rem;
+$font-size-xs:   0.625rem;   // 10px — data labels, tags
+$font-size-sm:   0.75rem;    // 12px — secondary text
+$font-size-base: 0.875rem;   // 14px — body
+$font-size-lg:   1rem;       // 16px — section titles
+$font-size-xl:   1.25rem;    // 20px — map overlay
 
 $font-weight-regular: 400;
 $font-weight-medium:  500;

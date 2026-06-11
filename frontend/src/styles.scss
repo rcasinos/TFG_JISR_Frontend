@@ -23,6 +23,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: v.$surface-base; }
-::-webkit-scrollbar-thumb { background: v.$border-color; border-radius: 2px; }
+// Tactical scrollbar
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: v.$surface-base;
+}
+
+::-webkit-scrollbar-thumb {
+  background: v.$border-color;
+  border-radius: 2px;
+}

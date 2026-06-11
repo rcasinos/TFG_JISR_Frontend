@@ -13,9 +13,15 @@
         <li class="nav-screen nav-screen--active">
           <a href="#cop" aria-current="page">COP Situacional</a>
         </li>
-        <li class="nav-screen"><a href="#roi">Calculadora ROI</a></li>
-        <li class="nav-screen"><a href="#intel">Intel JISR</a></li>
-        <li class="nav-screen"><a href="#historial">Historial</a></li>
+        <li class="nav-screen">
+          <a href="#roi">Calculadora ROI</a>
+        </li>
+        <li class="nav-screen">
+          <a href="#intel">Intel JISR</a>
+        </li>
+        <li class="nav-screen">
+          <a href="#historial">Historial</a>
+        </li>
       </ul>
     </nav>
 
@@ -28,14 +34,14 @@
   <!-- ═══ COP GRID ═══ -->
   <main class="cop-grid" role="main">
 
-    <!-- Sidebar izquierdo: Telemetría -->
+    <!-- Sidebar izquierdo: Telemetría de activos -->
     <aside class="sidebar sidebar--left" aria-label="Telemetría de activos">
       <header class="panel-header">
         <span class="panel-header__label">TELEMETRÍA</span>
-        <span class="panel-header__badge">2</span>
+        <span class="panel-header__badge">0</span>
       </header>
       <div class="panel-body">
-        <p class="placeholder-text">Paneles de telemetría — Fase 4</p>
+        <p class="placeholder-text">Sin activos operativos</p>
       </div>
     </aside>
 
@@ -44,12 +50,17 @@
       <header class="panel-header map-viewport__header">
         <span class="panel-header__label">MAPA DE SITUACIÓN</span>
         <div class="panel-header__meta">
-          <span class="coord-tag">38°52′N · 06°58′W</span>
+          <span class="coord-tag">38°52′N&nbsp;·&nbsp;06°58′W</span>
           <span class="zoom-tag">ESCALA&nbsp;1:50K</span>
         </div>
       </header>
       <div class="map-body">
-        <app-tactical-map />
+        <!-- Grid scan-line background applied via SCSS ::before -->
+        <div class="map-placeholder">
+          <span class="map-placeholder__icon">⊕</span>
+          <span class="map-placeholder__text">ÁREA DE VISUALIZACIÓN COP</span>
+          <span class="map-placeholder__sub">Integración cartográfica pendiente</span>
+        </div>
       </div>
     </section>
 
@@ -57,14 +68,15 @@
     <aside class="sidebar sidebar--right" aria-label="Inteligencia y decisiones">
       <header class="panel-header">
         <span class="panel-header__label">INTEL&nbsp;/&nbsp;DECISIONES</span>
-        <span class="panel-header__badge">2</span>
+        <span class="panel-header__badge">0</span>
       </header>
       <div class="panel-body">
-        <p class="placeholder-text">Panel Intel — Fase 4</p>
+        <p class="placeholder-text">Sin informes de inteligencia</p>
       </div>
     </aside>
 
   </main>
+
 </div>
 
 <router-outlet />

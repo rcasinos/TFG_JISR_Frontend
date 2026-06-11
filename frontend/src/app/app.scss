@@ -32,6 +32,7 @@
   position: relative;
   z-index: 10;
 
+  // Tactical glow scan-line along the bottom edge
   &::after {
     content: '';
     position: absolute;
@@ -49,6 +50,7 @@
   }
 }
 
+// Brand
 .visor-header__brand {
   display: flex;
   align-items: center;
@@ -58,16 +60,24 @@
 
 .brand-tag {
   font-size: v.$font-size-xs;
+  font-family: v.$font-terminal;
   color: v.$primary-tactical;
   border: v.$border-width solid v.$primary-tactical;
   padding: 1px 5px;
   letter-spacing: 0.12em;
-  clip-path: polygon(0 0, calc(100% - v.$clip-sm) 0, 100% v.$clip-sm, 100% 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    calc(100% - v.$clip-sm) 0,
+    100% v.$clip-sm,
+    100% 100%,
+    0 100%
+  );
 }
 
 .brand-name {
   font-size: v.$font-size-base;
   font-weight: v.$font-weight-bold;
+  color: v.$neutral-100;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -75,8 +85,10 @@
 .brand-version {
   font-size: v.$font-size-xs;
   color: v.$neutral-500;
+  font-family: v.$font-terminal;
 }
 
+// Screen navigation
 .visor-header__nav {
   flex: 1;
   display: flex;
@@ -93,6 +105,7 @@
   display: block;
   padding: v.$spacing-xs v.$spacing-md;
   font-size: v.$font-size-sm;
+  font-family: v.$font-terminal;
   color: v.$neutral-300;
   text-decoration: none;
   text-transform: uppercase;
@@ -100,8 +113,12 @@
   border: v.$border-width solid transparent;
   transition: color v.$transition-fast, border-color v.$transition-fast, background v.$transition-fast;
   clip-path: polygon(
-    v.$clip-md 0, 100% 0, 100% calc(100% - v.$clip-md),
-    calc(100% - v.$clip-md) 100%, 0 100%, 0 v.$clip-md
+    v.$clip-md 0,
+    100% 0,
+    100% calc(100% - v.$clip-md),
+    calc(100% - v.$clip-md) 100%,
+    0 100%,
+    0 v.$clip-md
   );
 
   &:hover {
@@ -117,6 +134,7 @@
   background: v.$primary-tactical-subtle;
 }
 
+// Status chip
 .visor-header__status {
   display: flex;
   align-items: center;
@@ -130,12 +148,24 @@
   height: 7px;
   border-radius: 50%;
 
-  &--ok       { background: v.$alert-ok;       box-shadow: 0 0 6px v.$alert-ok; }
-  &--warning  { background: v.$alert-warning;  box-shadow: 0 0 6px v.$alert-warning; }
-  &--critical { background: v.$alert-critical; box-shadow: 0 0 8px v.$alert-critical-glow; }
+  &--ok {
+    background: v.$alert-ok;
+    box-shadow: 0 0 6px v.$alert-ok;
+  }
+
+  &--warning {
+    background: v.$alert-warning;
+    box-shadow: 0 0 6px v.$alert-warning;
+  }
+
+  &--critical {
+    background: v.$alert-critical;
+    box-shadow: 0 0 8px v.$alert-critical-glow;
+  }
 }
 
 .status-label {
+  font-family: v.$font-terminal;
   font-size: v.$font-size-xs;
   color: v.$neutral-300;
   letter-spacing: 0.1em;
@@ -148,7 +178,7 @@
   grid-template-columns: v.$sidebar-width 1fr v.$sidebar-width;
   gap: 2px;
   overflow: hidden;
-  background: v.$neutral-700;
+  background: v.$neutral-700; // gap color becomes a thin rule
   padding: 2px;
 }
 
@@ -161,11 +191,23 @@
   overflow: hidden;
 
   &--left {
-    clip-path: polygon(0 0, calc(100% - v.$clip-lg) 0, 100% v.$clip-lg, 100% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      calc(100% - v.$clip-lg) 0,
+      100% v.$clip-lg,
+      100% 100%,
+      0 100%
+    );
   }
 
   &--right {
-    clip-path: polygon(v.$clip-lg 0, 100% 0, 100% 100%, 0 100%, 0 v.$clip-lg);
+    clip-path: polygon(
+      v.$clip-lg 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 v.$clip-lg
+    );
   }
 }
 
@@ -179,13 +221,62 @@
 }
 
 .map-viewport__header {
-  border-left:  v.$border-width solid v.$border-color;
+  border-left: v.$border-width solid v.$border-color;
   border-right: v.$border-width solid v.$border-color;
 }
 
 .map-body {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: v.$surface-base;
   overflow: hidden;
+
+  // Tactical grid scan-line pattern
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(v.$border-color-dim 1px, transparent 1px),
+      linear-gradient(90deg, v.$border-color-dim 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+}
+
+.map-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: v.$spacing-sm;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: v.$primary-tactical-dim;
+    line-height: 1;
+  }
+
+  &__text {
+    font-family: v.$font-terminal;
+    font-size: v.$font-size-xl;
+    font-weight: v.$font-weight-bold;
+    color: v.$primary-tactical-dim;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &__sub {
+    font-family: v.$font-terminal;
+    font-size: v.$font-size-sm;
+    color: v.$neutral-500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
 }
 
 // ─── Panel common ─────────────────────────────────────────────────────────────
@@ -199,6 +290,7 @@
   border-bottom: v.$border-width solid v.$border-color;
 
   &__label {
+    font-family: v.$font-terminal;
     font-size: v.$font-size-xs;
     font-weight: v.$font-weight-bold;
     color: v.$primary-tactical;
@@ -207,6 +299,7 @@
   }
 
   &__badge {
+    font-family: v.$font-terminal;
     font-size: v.$font-size-xs;
     color: v.$neutral-500;
     border: v.$border-width solid v.$neutral-500;
@@ -224,6 +317,7 @@
 
 .coord-tag,
 .zoom-tag {
+  font-family: v.$font-terminal;
   font-size: v.$font-size-xs;
   color: v.$neutral-300;
   letter-spacing: 0.05em;
@@ -235,6 +329,7 @@
 }
 
 .placeholder-text {
+  font-family: v.$font-terminal;
   font-size: v.$font-size-sm;
   color: v.$neutral-500;
   text-align: center;
